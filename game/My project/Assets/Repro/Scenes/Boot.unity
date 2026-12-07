@@ -234,7 +234,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReproBootstrap
   GameSceneName: Game
-  LoadingDelaySceneName: LoadingDelay
   ClientLoadDelaySeconds: 4
   MoverPrefabs:
   - {fileID: 6071075820719353294, guid: 05be2019250524f4cbef9081c8d5ba95, type: 3}

@@ -6,14 +6,13 @@ using UnityEngine.SceneManagement;
 public class ReproBootstrap : MonoBehaviour
 {
     public string GameSceneName = "Game";
-    public string LoadingDelaySceneName = "LoadingDelay";
     public float ClientLoadDelaySeconds = 4f;
     public NetworkObject[] MoverPrefabs;
     public float MoverSpacingX = 4f;
 
     private NetworkManager m_NetworkManager;
-    private AsyncOperation m_LoadingDelayOperation;
-    private float m_ReleaseLoadingDelayTime = -1f;
+    private AsyncOperation m_HeldBackLoadOperation;
+    private float m_ReleaseHeldBackLoadTime = -1f;
     private float m_SyncStartTime = -1f;
     private float m_SyncDuration = -1f;
 
@@ -39,8 +38,8 @@ public class ReproBootstrap : MonoBehaviour
     {
         if (ClientLoadDelaySeconds > 0f)
         {
-            m_LoadingDelayOperation = SceneManager.LoadSceneAsync(LoadingDelaySceneName, LoadSceneMode.Additive);
-            m_LoadingDelayOperation.allowSceneActivation = false;
+            m_HeldBackLoadOperation = SceneManager.LoadSceneAsync(GameSceneName, LoadSceneMode.Additive);
+            m_HeldBackLoadOperation.allowSceneActivation = false;
         }
 
         if (!m_NetworkManager.StartClient())
@@ -105,9 +104,9 @@ public class ReproBootstrap : MonoBehaviour
         {
             case SceneEventType.Synchronize:
                 m_SyncStartTime = Time.realtimeSinceStartup;
-                if (m_LoadingDelayOperation != null)
+                if (m_HeldBackLoadOperation != null)
                 {
-                    m_ReleaseLoadingDelayTime = Time.realtimeSinceStartup + ClientLoadDelaySeconds;
+                    m_ReleaseHeldBackLoadTime = Time.realtimeSinceStartup + ClientLoadDelaySeconds;
                 }
                 break;
             case SceneEventType.SynchronizeComplete:
@@ -128,15 +127,20 @@ public class ReproBootstrap : MonoBehaviour
 
     private void Update()
     {
-        if (m_ReleaseLoadingDelayTime > 0f && Time.realtimeSinceStartup >= m_ReleaseLoadingDelayTime)
+        if (m_ReleaseHeldBackLoadTime > 0f && Time.realtimeSinceStartup >= m_ReleaseHeldBackLoadTime)
         {
-            m_ReleaseLoadingDelayTime = -1f;
-            m_LoadingDelayOperation.allowSceneActivation = true;
+            m_ReleaseHeldBackLoadTime = -1f;
+            m_HeldBackLoadOperation.allowSceneActivation = true;
         }
     }
 
     private void OnGUI()
     {
+        var previousColor = GUI.color;
+        GUI.color = Color.black;
+        GUI.DrawTexture(new Rect(0f, Screen.height * 0.5f, Screen.width, 1f), Texture2D.whiteTexture);
+        GUI.color = previousColor;
+
         GUILayout.BeginArea(new Rect(10, 10, 320, 200));
         if (!m_NetworkManager.IsListening)
         {
