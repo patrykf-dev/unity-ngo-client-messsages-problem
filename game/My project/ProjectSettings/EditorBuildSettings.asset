@@ -6,8 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
-  m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  m_UseUCBPForAssetBundles: 0
+    path: Assets/Repro/Scenes/Boot.unity
+    guid: cb1c350f7d8b5ba4d95a3a7b97402746
+  - enabled: 1
+    path: Assets/Repro/Scenes/Game.unity
+    guid: 3da7255a53537db4bad511d5344cceb6
+  - enabled: 1
+    path: Assets/Repro/Scenes/LoadingDelay.unity
+    guid: f373c604010e74b4892405337c9c3b13
+  m_configObjects: {}
